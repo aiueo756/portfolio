@@ -739,7 +739,7 @@
     </div>
 
   <!-- PDF.js ライブラリの読み込み -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <script>
     function openModal(id) {
       const modal = document.getElementById(id);
@@ -747,10 +747,15 @@
       modal.classList.add('active');
       document.body.style.overflow = 'hidden';
 
-      // 開いたときに動画を再生する（手動再生にしたい場合はこの3行を削除）
       const video = modal.querySelector('video');
       if (video) {
         video.play().catch(() => {});
+      }
+
+      // モーダルを開いた瞬間にPDFビューアを再描画する
+      const pdfContainer = modal.querySelector('.pdf-container');
+      if (pdfContainer && typeof pdfContainer._refreshPdf === 'function') {
+        pdfContainer._refreshPdf();
       }
     }
 
@@ -759,7 +764,6 @@
       modal.classList.remove('active');
       document.body.style.overflow = '';
 
-      // 閉じたときに確実に動画を停止して最初に戻す
       const video = modal.querySelector('video');
       if (video) {
         video.pause();
@@ -773,7 +777,6 @@
       }
     }
 
-    // 画面の中央付近に動画があるときだけ再生する
     const videoObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         const video = entry.target;
@@ -820,36 +823,56 @@
       }
     });
 
-    // ▼ PDFビューアの初期化とページ送り処理
+    // ▼ PDFビューア（左半分で進む・右半分で戻る・ループなし）
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
 
       document.querySelectorAll('.pdf-container').forEach(container => {
-        const pdfUrl = container.getAttribute('data-pdf');
+        const pdfUrl = encodeURI(container.getAttribute('data-pdf'));
         const canvas = container.querySelector('.pdf-canvas');
         const ctx = canvas.getContext('2d');
         const pageInfo = container.querySelector('.pdf-page-info');
         const prevBtn = container.querySelector('.pdf-prev-btn');
         const nextBtn = container.querySelector('.pdf-next-btn');
         const stage = container.querySelector('.pdf-stage');
+        const hint = container.querySelector('.pdf-hint');
+
+        // 案内テキストを更新
+        if (hint) hint.textContent = '左半分で進む / 右半分で戻る';
+        stage.title = '左半分をクリックで次のページへ / 右半分をクリックで前のページへ';
 
         let pdfDoc = null;
         let currentPage = 1;
         let isRendering = false;
         let pendingPage = null;
 
+        function updateNavButtons() {
+          if (!pdfDoc) return;
+          const isFirst = currentPage <= 1;
+          const isLast = currentPage >= pdfDoc.numPages;
+
+          prevBtn.disabled = isFirst;
+          prevBtn.style.opacity = isFirst ? '0.4' : '1';
+          prevBtn.style.cursor = isFirst ? 'default' : 'pointer';
+
+          nextBtn.disabled = isLast;
+          nextBtn.style.opacity = isLast ? '0.4' : '1';
+          nextBtn.style.cursor = isLast ? 'default' : 'pointer';
+        }
+
         function renderPage(num) {
+          if (!pdfDoc) return;
           isRendering = true;
           pdfDoc.getPage(num).then(page => {
             const viewport = page.getViewport({ scale: 1.8 });
             canvas.width = viewport.width;
             canvas.height = viewport.height;
-
             return page.render({ canvasContext: ctx, viewport: viewport }).promise;
           }).then(() => {
             isRendering = false;
             pageInfo.textContent = `${num} / ${pdfDoc.numPages}`;
+            updateNavButtons();
             if (pendingPage !== null) {
               const next = pendingPage;
               pendingPage = null;
@@ -867,8 +890,8 @@
         }
 
         function goNextPage() {
-          if (!pdfDoc) return;
-          currentPage = (currentPage >= pdfDoc.numPages) ? 1 : currentPage + 1;
+          if (!pdfDoc || currentPage >= pdfDoc.numPages) return;
+          currentPage++;
           queueRenderPage(currentPage);
         }
 
@@ -878,17 +901,39 @@
           queueRenderPage(currentPage);
         }
 
+        container._refreshPdf = () => {
+          if (pdfDoc) queueRenderPage(currentPage);
+        };
+
         prevBtn.addEventListener('click', goPrevPage);
         nextBtn.addEventListener('click', goNextPage);
-        stage.addEventListener('click', goNextPage);
 
-        pdfjsLib.getDocument(pdfUrl).promise.then(doc => {
-          pdfDoc = doc;
-          renderPage(currentPage);
-        }).catch(err => {
-          console.error('PDF読み込みエラー:', err);
-          pageInfo.textContent = '読込失敗';
+        // 左半分クリックで進む、右半分クリックで戻る
+        stage.addEventListener('click', (event) => {
+          const rect = stage.getBoundingClientRect();
+          const clickX = event.clientX - rect.left;
+          if (clickX < rect.width / 2) {
+            goNextPage();
+          } else {
+            goPrevPage();
+          }
         });
+
+        if (window.location.protocol === 'file:') {
+          pageInfo.textContent = '公開URLで確認してください';
+          return;
+        }
+
+        pdfjsLib.getDocument(pdfUrl).promise
+          .catch(() => pdfjsLib.getDocument({ url: pdfUrl, disableWorker: true }).promise)
+          .then(doc => {
+            pdfDoc = doc;
+            renderPage(currentPage);
+          })
+          .catch(err => {
+            console.error('PDF読み込みエラー:', err);
+            pageInfo.textContent = `読込失敗 (${err.name || 'Error'})`;
+          });
       });
     }
   </script>

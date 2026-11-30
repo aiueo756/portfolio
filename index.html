@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>加藤 工汰 | Game Programmer Portfolio</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --text: #222222;
+      --muted: #555555;
+      --accent: #1d4ed8;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    /* ダークモード時の色設定 */
+    body.dark-mode {
+      --bg: #111827;
+      --surface: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --border: #374151;
+    }
+
+    /* 上部固定ナビゲーションバー */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    .nav-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+    }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* 設定ボタンとポップアップメニュー */
+    .settings-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .settings-btn:hover { border-color: var(--accent); }
+    .settings-panel {
+      display: none;
+      position: absolute;
+      top: 48px;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      width: 240px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      z-index: 600;
+    }
+    .settings-panel.open { display: block; }
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+    .setting-item:last-child { margin-bottom: 0; }
+    .setting-item button {
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    /* ▼ 一番上のヒーローエリア（背景に画像が流れる） */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 380px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #111827; /* 画像がないときの背景色 */
+    }
+    .hero-bg-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      display: flex;
+      width: max-content;
+      animation: scrollBg 30s linear infinite; /* 30秒かけて横に流れる */
+    }
+    .hero-bg-track img {
+      height: 100%;
+      width: 500px; /* すべての画像を同じ横幅のエリアに統一 */
+      object-fit: contain; /* 元画像の比率を崩さずエリア内に収める */
+      background-color: #4b5563; /* 余白部分のグレー */
+      border: 2px solid rgba(255, 255, 255, 0.35); /* 画像エリアのアウトライン（枠線） */
+      box-sizing: border-box;
+      flex-shrink: 0;
+      display: block;
+    }
+    @keyframes scrollBg {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    /* 文字を読みやすくするための暗い膜 */
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 1;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      color: #ffffff;
+      padding: 0 20px;
+    }
+    .hero-content h1 {
+      font-size: clamp(2.8rem, 7vw, 4.8rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+    .hero-content p {
+      font-size: 1.1rem;
+      letter-spacing: 0.12em;
+      margin-top: 8px;
+      opacity: 0.9;
+    }
+
+    /* メインコンテンツ枠 */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 20px 40px;
+    }
+    section[id], header[id] {
+      scroll-margin-top: 70px;
+    }
+    h2 {
+      font-size: 1.4rem;
+      margin-bottom: 20px;
+      padding-left: 12px;
+      border-left: 4px solid var(--accent);
+    }
+    section { margin-bottom: 56px; }
+
+    /* Aboutセクション */
+    .about-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 28px 32px;
+    }
+    .profile-head {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+    .profile-name {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .profile-sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .profile-links {
+      margin-top: 12px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .profile-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .profile-links a:hover { text-decoration: underline; }
+
+    .about-block { margin-bottom: 24px; }
+    .about-block:last-child { margin-bottom: 0; }
+    .about-block h3 {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      color: var(--accent);
+    }
+    .about-block p { margin-bottom: 8px; }
+    .about-block ul { margin-left: 20px; }
+    .about-block li { margin-bottom: 6px; }
+
+    /* 作品カード */
+    .work-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .work-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .work-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+      border-color: var(--accent);
+    }
+    .work-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      overflow: hidden;
+    }
+    .work-media img,
+    .work-media video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain; /* ← 全体が見切れずに収まる（黒帯なしにしたい場合は cover） */
+      display: block;
+    }
+    .work-body { padding: 28px 32px; }
+    .work-card h3 { font-size: 1.6rem; margin-bottom: 10px; }
+    .work-meta { font-size: 0.95rem; color: var(--muted); margin-bottom: 14px; }
+    .work-summary { font-size: 1.05rem; margin-bottom: 22px; }
+    .more-link {
+      display: inline-block;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--accent);
+      border-radius: 6px;
+    }
+
+    /* モーダルウィンドウ */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-content {
+      background: var(--surface);
+      width: 100%;
+      max-width: 900px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 10px;
+      padding: 32px;
+      position: relative;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      line-height: 1;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .modal-close:hover { color: var(--text); }
+    .modal-content h3 { font-size: 1.5rem; margin-bottom: 14px; padding-right: 32px; }
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+    .meta-table th, .meta-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: left;
+    }
+    .meta-table th { width: 110px; color: var(--muted); font-weight: 600; }
+    .video-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 60vh; /* ウィンドウからはみ出さないように高さの上限を固定 */
+      background: #000;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .video-wrap iframe,
+    .video-wrap video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: contain; /* 縦長・横長どちらの動画も比率を保って中央に収める */
+      display: block;
+    }
+    .modal-section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 20px 0 8px;
+      padding-left: 8px;
+      border-left: 3px solid var(--accent);
+    }
+    .modal-content p { margin-bottom: 12px; font-size: 0.95rem; }
+    .modal-content ul { margin: 0 0 16px 20px; font-size: 0.95rem; }
+    .modal-content li { margin-bottom: 6px; }
+
+    .btn-group {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-block;
+      padding: 9px 16px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    .btn:hover { opacity: 0.85; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* PDF埋め込み表示エリア */
+    .pdf-container {
+      margin: 16px 0 24px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .pdf-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .pdf-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pdf-nav-btn {
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .pdf-nav-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .pdf-open-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.85rem;
+      margin-left: 4px;
+    }
+    .pdf-open-link:hover {
+      text-decoration: underline;
+    }
+    .pdf-stage {
+      position: relative;
+      background: #374151;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      cursor: pointer;
+      user-select: none; /* 連続クリック時に文字選択されるのを防ぐ */
+    }
+    .pdf-canvas {
+      max-width: 100%;
+      max-height: 520px; /* PDF表示エリアの最大高さ */
+      width: auto;
+      height: auto;
+      display: block;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      background: #ffffff;
+    }
+    .pdf-hint {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #ffffff;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* ライトモード時の強調文字色（赤系） */
+    .text-highlight {
+      color: #dc2626;
+      font-weight: 700;
+    }
+    /* ダークモード時の強調文字色（明るいオレンジ・赤系） */
+    body.dark-mode .text-highlight {
+      color: #f87171;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- 上部ナビゲーションバー -->
+  <nav class="top-nav">
+    <div class="nav-inner">
+      <div class="nav-links">
+        <a href="#top">Top</a>
+        <a href="#about">About</a>
+        <a href="#works">Works</a>
+      </div>
+
+      <button class="settings-btn" onclick="toggleSettings()">⚙ 設定</button>
+
+      <div id="settings-panel" class="settings-panel">
+        <div class="setting-item">
+          <span>ダークモード</span>
+          <button id="theme-toggle" onclick="toggleDarkMode()">OFF</button>
+        </div>
+        <div class="setting-item">
+          <span>文字サイズ</span>
+          <div>
+            <button onclick="setFontSize('16px')">標準</button>
+            <button onclick="setFontSize('18px')">大</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ▼ 一番上のヒーローエリア（背景にゲーム画像を流す） -->
+  <header id="top" class="hero">
+    <!-- 途切れずにループさせるため、同じ画像を2セット並べています -->
+    <div class="hero-bg-track">
+      <img src="src/MasSwapBilliard.png" alt="">
+      <img src="src/SchoomyRover.png" alt="">
+      <img src="src/MasSwapBilliard.png" alt="">
+      <img src="src/SchoomyRover.png" alt="">
+      <!-- 2セット目（ループ用） -->
+      <img src="src/MasSwapBilliard.png" alt="">
+      <img src="src/SchoomyRover.png" alt="">
+      <img src="src/MasSwapBilliard.png" alt="">
+      <img src="src/SchoomyRover.png" alt="">
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1>Portfolio</h1>
+      <p>Game Programmer / Kota Kato</p>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- ▼ Aboutセクション（名前・志望職種・強み・スキル） -->
+    <section id="about">
+      <h2>About</h2>
+      <div class="about-box">
+
+        <div class="profile-head">
+          <div class="profile-name">加藤 工汰 (Kota Kato)</div>
+          <p class="profile-sub">ゲームプログラマ志望 / 名古屋国際工科専門職大学 デジタルエンタテインメント学部 3年</p>
+          <div class="profile-links">
+            <a href="https://github.com/aiueo756" target="_blank">GitHub</a>
+            <a href="mailto:your-email@example.com">Email</a>
+          </div>
+        </div>
+
+        <div class="about-block">
+          <h3>志望職種・自己紹介</h3>
+          <p><strong>志望職種：</strong> ゲームプログラマ</p>
+          <p>
+            大学でプログラミングを学びながら、個人・チームでゲーム制作に取り組んでいます。<br>
+            操作感や挙動などプレイヤーの「ゲームフィール」を意識しながら制作しています。
+          </p>
+        </div>
+
+        <div class="about-block">
+          <h3>自分の強み</h3>
+          <ul>
+            <li><strong>仕組みから理解する探究心と実装力：</strong>既存のゲームエンジンに標準搭載されている描画・当たり判定・ゲームループ・入力処理といった基盤機能を、仕組みから理解して自力で実装できます。</li>
+            <li><strong>仮説検証に基づく論理的な問題解決力：</strong>不具合に直面した際、感覚で調整するのではなく「なぜ起きるのか」を原因レベルまで分解し、検証をもとに論理的に解決できます。</li>
+            <li><strong>拡張性と保守性を意識したコード設計：</strong>「動けば終わり」ではなく、将来の自分やチームメンバーが読みやすく、仕様変更や機能追加がしやすい設計を意識して実装できます。</li>
+          </ul>
+        </div>
+
+        <div class="about-block">
+          <h3>スキル</h3>
+          <p><strong>使用言語：</strong> C++ / C#</p>
+          <p><strong>ゲームエンジン：</strong> Unity</p>
+          <p><strong>ツール・その他：</strong> Git / GitHub / Visual Studio / WindowsAPI</p>
+        </div>
+
+        <div class="about-block">
+          <h3>卒業年度</h3>
+          <p><strong>2028年卒業見込み</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ▼ Worksセクション -->
+    <section id="works">
+      <h2>Works</h2>
+      <div class="work-grid">
+
+        <!-- ===== 作品1のカード ===== -->
+        <div class="work-card" onclick="openModal('modal-work1')">
+          <div class="work-media">
+            <video src="src/MasSwapBilliard_play.mp4" loop muted playsinline></video>
+          </div>
+          <div class="work-body">
+            <div>
+              <h3>MasSwap Billiard（2Dビリヤードゲーム）</h3>
+              <p class="work-meta">約6か月 / 個人制作 / WinodwsAPI (C++)</p>
+              <p class="work-summary">独自要素「球のステータス変化」を取り入れたビリヤードゲームです。</p>
+            </div>
+            <span class="more-link">詳細を見る →</span>
+          </div>
+        </div>
+
+        <!-- ===== 作品2のカード ===== -->
+        <div class="work-card" onclick="openModal('modal-work2')">
+          <div class="work-media">
+            <video src="src/SchoomyRover_play.mp4" loop muted playsinline></video>
+          </div>
+          <div class="work-body">
+            <div>
+              <h3>スクーミー・ローバー（2Dマッピングゲーム）</h3>
+              <p class="work-meta">約1か月 / 個人制作 / Unity (C#)</p>
+              <p class="work-summary">実機のラジコンを操作して、未知な惑星を探査するゲームです。</p>
+            </div>
+            <span class="more-link">詳細を見る →</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <footer>
+      <p>&copy; 2026 Kota Kato</p>
+    </footer>
+  </div>
+
+  <!-- ==========================================
+       クリック時に開く詳細ウィンドウ
+       ========================================== -->
+
+  <!-- ===== 作品1の詳細ウィンドウ ===== -->
+  <div id="modal-work1" class="modal-overlay" onclick="handleOverlayClick(event, this)">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal(this.closest('.modal-overlay'))">&times;</button>
+      <h3>MasSwap Billiard（2Dビリヤードゲーム）</h3>
+      <table class="meta-table">
+        <tr><th>制作期間</th><td>約6か月</td></tr>
+        <tr><th>制作形態</th><td>個人制作</td></tr>
+        <tr><th>使用ツール・ライブラリ</th><td>WindowsAPI / Visual Studio</td></tr>
+        <tr><th>使用言語</th><td>C++</td></tr>
+        <tr><th>担当箇所</th><td>企画・プログラム全般</td></tr>
+        <tr><th>動作環境</th><td>Windows10・11</td></tr>
+      </table>
+      <div class="video-wrap">
+        <video src="src/MasSwapBilliard紹介動画.mp4" controls playsinline></video>
+      </div>
+      <div class="modal-section-title">ゲーム概要</div>
+      <p>ビリヤードに球のステータス変化という独自要素を加えたゲームです。<br>
+        ステータス変化を活かした戦略により、既存のビリヤードゲームとは一味違った体験を得られます。
+      </p>
+      <div class="modal-section-title">制作背景</div>
+      <ul>
+        <li><strong><span class="text-highlight">なぜ　ビリヤードなのか：</span></strong>物理演算を取り入れたゲームの制作経験を積むために、剛体
+          衝突などの物理演算を多く要求されるビリヤードゲームを制
+          作しようと考えました。</li>
+        <li><strong><span class="text-highlight">なぜ　既存のゲームエンジンではないのか：</span></strong>Unityなど既存ゲームエンジンに標準で搭載されている画面描
+          画、メモリ管理、ゲームループ、入力処理などゲームに必要不可
+          欠な機能の仕組みを学習するためにWindowsAPIを用いたフル
+          スクラッチ開発を選びました。</li>
+      </ul>
+      <div class="modal-section-title">技術的な工夫・アピールポイント</div>
+      <ul>
+        <li><strong><span class="text-highlight">信頼できる予想線の実装：</span></strong>高精度な衝突判定アルゴリズム（レイと角丸AABB）を用いて、ビリヤードを遊びやすくするための「予想線」を実装しました。</li>
+        <li><strong><span class="text-highlight">バグが発生しづらいUIボタンの実装：</span></strong>ボタン単体の構造体とボタン複数をまとめて管理する構造体を作り、コードを最適化しました。</li>
+      </ul>
+
+      <!-- ▼ 左クリックでページ送りできるPDFビューア -->
+      <div class="pdf-container" data-pdf="src/MasSwapBilliard.pdf">
+        <div class="pdf-header">
+          <span>技術解説・設計資料 (<span class="pdf-page-info">1 / -</span>)</span>
+          <div class="pdf-controls">
+            <button type="button" class="pdf-nav-btn pdf-prev-btn">← 前へ</button>
+            <button type="button" class="pdf-nav-btn pdf-next-btn">次へ →</button>
+            <a href="src/MasSwapBilliard.pdf" target="_blank" class="pdf-open-link">別タブで開く ↗</a>
+          </div>
+        </div>
+        <div class="pdf-stage" title="左クリックで次のページへ進みます">
+          <canvas class="pdf-canvas"></canvas>
+          <span class="pdf-hint">左クリックで次のページへ</span>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <a href="https://github.com/aiueo756/game_MasSwapBilliard" class="btn" target="_blank">GitHub (ソースコード)</a>
+        <a href="https://drive.google.com/file/d/1U_dsAx-_SuOyIiDEZETzpbJJwZ2_L7QO/view?usp=sharing" class="btn btn-outline" target="_blank">ゲームをダウンロード</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 作品2の詳細ウィンドウ ===== -->
+  <div id="modal-work2" class="modal-overlay" onclick="handleOverlayClick(event, this)">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal(this.closest('.modal-overlay'))">&times;</button>
+      <h3>スクーミー・ローバー（2Dマッピングゲーム）</h3>
+      <table class="meta-table">
+        <tr><th>制作期間</th><td>約1か月</td></tr>
+        <tr><th>制作形態</th><td>個人制作</td></tr>
+        <tr><th>使用ツール・ライブラリ</th><td>Unity / Visual Studio / スクーミーfox</td></tr>
+        <tr><th>使用言語</th><td>C++ / C#</td></tr>
+        <tr><th>担当箇所</th><td>企画・プログラム全般</td></tr>
+        <tr><th>動作環境</th><td>Windows10・11</td></tr>
+      </table>
+      <div class="video-wrap">
+        <video src="src/SchoomyRover紹介動画.mp4" controls playsinline></video>
+      </div>
+      <div class="modal-section-title">ゲーム概要</div>
+      <p>実機ラジコンでマップ上の磁石を発見し、ゲーム内の未知の惑星を探査するゲームです。<br>
+        ラジコンを使ったゲーム操作により、斬新で、まるで本物のローバー（自律探査機）を操縦しているかのような体験ができます。</p>
+      </p>
+      <div class="modal-section-title">制作背景</div>
+      <ul>
+        <strong>株式会社スクーミーでのアルバイトで、自社製品である「スクーミーボード」とローバー（自立探査機）を使ったコンテンツ制作を依頼されたため制作しました。
+      </ul>
+      <div class="modal-section-title">技術的な工夫・アピールポイント</div>
+      <ul>
+        <li><strong><span class="text-highlight">安定したラジコンデータの取得：</span></strong>動きを検出する際のノイズや誤差を抑制する処理を入れ、実機とゲーム内の挙動を滑らかに同期させました。</li>
+      </ul>
+
+        <!-- ▼ 左クリックでページ送りできるPDFビューア -->
+        <div class="pdf-container" data-pdf="src/SchoomyRover.pdf">
+          <div class="pdf-header">
+            <span>技術解説・設計資料 (<span class="pdf-page-info">1 / -</span>)</span>
+            <div class="pdf-controls">
+              <button type="button" class="pdf-nav-btn pdf-prev-btn">← 前へ</button>
+              <button type="button" class="pdf-nav-btn pdf-next-btn">次へ →</button>
+              <a href="src/SchoomyRover.pdf" target="_blank" class="pdf-open-link">別タブで開く ↗</a>
+            </div>
+          </div>
+          <div class="pdf-stage" title="左クリックで次のページへ進みます">
+            <canvas class="pdf-canvas"></canvas>
+            <span class="pdf-hint">左クリックで次のページへ</span>
+          </div>
+        </div>
+  
+        <div class="btn-group">
+          <a href="https://drive.google.com/file/d/1a1C6AY9ysjyGBnZTUog74yh8JWGNqaH2/view?usp=sharing" class="btn" target="_blank">プロジェクトフォルダをダウンロード</a>
+          <a href="https://drive.google.com/file/d/1y5go0-6WUlS7DtBd8JxxqDonb08Y0vDd/view?usp=sharing" class="btn btn-outline" target="_blank">ゲームをダウンロード</a>
+        </div>
+      </div>
+    </div>
+
+  <script>
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+
+      // 開いたときに動画を再生する（手動再生にしたい場合はこの3行を削除）
+      const video = modal.querySelector('video');
+      if (video) {
+        video.play().catch(() => {});
+      }
+    }
+
+    function closeModal(modal) {
+      if (!modal) return;
+      modal.classList.remove('active');
+      document.body.style.overflow = '';
+
+      // 閉じたときに確実に動画を停止して最初に戻す
+      const video = modal.querySelector('video');
+      if (video) {
+        video.pause();
+        video.currentTime = 0;
+      }
+    }
+
+    function handleOverlayClick(event, modal) {
+      if (event.target === modal) {
+        closeModal(modal);
+      }
+    }
+
+    // 画面の中央付近に動画があるときだけ再生する
+    const videoObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const video = entry.target;
+        if (entry.isIntersecting) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      });
+    }, {
+      // 画面の上下30%を除外し、中央40%の範囲に入ったときだけ反応させる
+      rootMargin: '-30% 0px -30% 0px',
+      threshold: 0
+    });
+
+    document.querySelectorAll('.work-card video').forEach(video => {
+      videoObserver.observe(video);
+    });
+    
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        const activeModal = document.querySelector('.modal-overlay.active');
+        if (activeModal) closeModal(activeModal);
+      }
+    });
+
+    function toggleSettings() {
+      document.getElementById('settings-panel').classList.toggle('open');
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.body.classList.toggle('dark-mode');
+      document.getElementById('theme-toggle').textContent = isDark ? 'ON' : 'OFF';
+    }
+
+    function setFontSize(size) {
+      document.documentElement.style.fontSize = size;
+    }
+
+    document.addEventListener('click', function(event) {
+      const panel = document.getElementById('settings-panel');
+      const btn = document.querySelector('.settings-btn');
+      if (panel && !panel.contains(event.target) && !btn.contains(event.target)) {
+        panel.classList.remove('open');
+      }
+    });
+  </script>
+</body>
+</html>

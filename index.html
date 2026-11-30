@@ -738,6 +738,8 @@
       </div>
     </div>
 
+  <!-- PDF.js ライブラリの読み込み -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
     function openModal(id) {
       const modal = document.getElementById(id);
@@ -782,7 +784,6 @@
         }
       });
     }, {
-      // 画面の上下30%を除外し、中央40%の範囲に入ったときだけ反応させる
       rootMargin: '-30% 0px -30% 0px',
       threshold: 0
     });
@@ -790,7 +791,7 @@
     document.querySelectorAll('.work-card video').forEach(video => {
       videoObserver.observe(video);
     });
-    
+
     document.addEventListener('keydown', function(event) {
       if (event.key === 'Escape') {
         const activeModal = document.querySelector('.modal-overlay.active');
@@ -818,6 +819,78 @@
         panel.classList.remove('open');
       }
     });
+
+    // ▼ PDFビューアの初期化とページ送り処理
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+      document.querySelectorAll('.pdf-container').forEach(container => {
+        const pdfUrl = container.getAttribute('data-pdf');
+        const canvas = container.querySelector('.pdf-canvas');
+        const ctx = canvas.getContext('2d');
+        const pageInfo = container.querySelector('.pdf-page-info');
+        const prevBtn = container.querySelector('.pdf-prev-btn');
+        const nextBtn = container.querySelector('.pdf-next-btn');
+        const stage = container.querySelector('.pdf-stage');
+
+        let pdfDoc = null;
+        let currentPage = 1;
+        let isRendering = false;
+        let pendingPage = null;
+
+        function renderPage(num) {
+          isRendering = true;
+          pdfDoc.getPage(num).then(page => {
+            const viewport = page.getViewport({ scale: 1.8 });
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+
+            return page.render({ canvasContext: ctx, viewport: viewport }).promise;
+          }).then(() => {
+            isRendering = false;
+            pageInfo.textContent = `${num} / ${pdfDoc.numPages}`;
+            if (pendingPage !== null) {
+              const next = pendingPage;
+              pendingPage = null;
+              renderPage(next);
+            }
+          });
+        }
+
+        function queueRenderPage(num) {
+          if (isRendering) {
+            pendingPage = num;
+          } else {
+            renderPage(num);
+          }
+        }
+
+        function goNextPage() {
+          if (!pdfDoc) return;
+          currentPage = (currentPage >= pdfDoc.numPages) ? 1 : currentPage + 1;
+          queueRenderPage(currentPage);
+        }
+
+        function goPrevPage() {
+          if (!pdfDoc || currentPage <= 1) return;
+          currentPage--;
+          queueRenderPage(currentPage);
+        }
+
+        prevBtn.addEventListener('click', goPrevPage);
+        nextBtn.addEventListener('click', goNextPage);
+        stage.addEventListener('click', goNextPage);
+
+        pdfjsLib.getDocument(pdfUrl).promise.then(doc => {
+          pdfDoc = doc;
+          renderPage(currentPage);
+        }).catch(err => {
+          console.error('PDF読み込みエラー:', err);
+          pageInfo.textContent = '読込失敗';
+        });
+      });
+    }
   </script>
 </body>
 </html>

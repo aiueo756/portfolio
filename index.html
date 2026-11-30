@@ -837,11 +837,7 @@
         const nextBtn = container.querySelector('.pdf-next-btn');
         const stage = container.querySelector('.pdf-stage');
         const hint = container.querySelector('.pdf-hint');
-
-        // 案内テキストを更新
-        if (hint) hint.textContent = '左半分で進む / 右半分で戻る';
-        stage.title = '左半分をクリックで次のページへ / 右半分をクリックで前のページへ';
-
+        
         let pdfDoc = null;
         let currentPage = 1;
         let isRendering = false;

@@ -913,9 +913,9 @@
           const rect = stage.getBoundingClientRect();
           const clickX = event.clientX - rect.left;
           if (clickX < rect.width / 2) {
-            goNextPage();
-          } else {
             goPrevPage();
+          } else {
+            goNextPage();
           }
         });
 

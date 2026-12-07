@@ -479,6 +479,38 @@
       color: #f87171;
     }
 
+    /* 制作区分バッジ（自主制作 / 企業実習） */
+    .work-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+    }
+    /* 自主制作（青系） */
+    .badge-personal {
+      background-color: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #93c5fd;
+    }
+    body.dark-mode .badge-personal {
+      background-color: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border-color: #3b82f6;
+    }
+    /* インターン（オレンジ系） */
+    .badge-internship {
+      background-color: #ffedd5;
+      color: #9a3412;
+      border: 1px solid #fdba74;
+    }
+    body.dark-mode .badge-internship {
+      background-color: rgba(249, 115, 22, 0.2);
+      color: #fdba74;
+      border-color: #f97316;
+    }
   </style>
 </head>
 <body>
@@ -592,6 +624,7 @@
           </div>
           <div class="work-body">
             <div>
+              <span class="work-badge badge-personal">自主制作</span>
               <h3>MasSwap Billiard（2Dビリヤードゲーム）</h3>
               <p class="work-meta">約6か月 / 個人制作 / WinodwsAPI (C++)</p>
               <p class="work-summary">独自要素「球のステータス変化」を取り入れたビリヤードゲームです。</p>
@@ -607,6 +640,7 @@
           </div>
           <div class="work-body">
             <div>
+              <span class="work-badge badge-internship">インターン</span>
               <h3>スクーミー・ローバー（2Dマッピングゲーム）</h3>
               <p class="work-meta">約1か月 / 個人制作 / Unity (C#)</p>
               <p class="work-summary">実機のラジコンを操作して、未知な惑星を探査するゲームです。</p>

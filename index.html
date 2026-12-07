@@ -547,12 +547,12 @@
     <!-- 途切れずにループさせるため、同じ画像を2セット並べています -->
     <div class="hero-bg-track">
       <img src="src/MasSwapBilliard1.png" alt="">
-      <img src="src/SchoomyRover1.png" alt="">
+      <img src="src/Mentame.png" alt="">
       <img src="src/MasSwapBilliard2.png" alt="">
       <img src="src/SchoomyRover2.png" alt="">
       <!-- 2セット目（ループ用） -->
       <img src="src/MasSwapBilliard1.png" alt="">
-      <img src="src/SchoomyRover1.png" alt="">
+      <img src="src/Mentame.png" alt="">
       <img src="src/MasSwapBilliard2.png" alt="">
       <img src="src/SchoomyRover2.png" alt="">
     </div>
@@ -625,7 +625,7 @@
           <div class="work-body">
             <div>
               <span class="work-badge badge-personal">自主制作</span>
-              <h3>MasSwap Billiard（2Dビリヤードゲーム）</h3>
+              <h3>MasSwap Billiard（ビリヤードゲーム）</h3>
               <p class="work-meta">約6か月 / 個人制作 / WinodwsAPI (C++)</p>
               <p class="work-summary">独自要素「球のステータス変化」を取り入れたビリヤードゲームです。</p>
             </div>
@@ -641,7 +641,7 @@
           <div class="work-body">
             <div>
               <span class="work-badge badge-internship">インターン</span>
-              <h3>スクーミー・ローバー（2Dマッピングゲーム）</h3>
+              <h3>スクーミー・ローバー（マッピングゲーム）</h3>
               <p class="work-meta">約1か月 / 個人制作 / Unity (C#)</p>
               <p class="work-summary">実機のラジコンを操作して、未知な惑星を探査するゲームです。</p>
             </div>
@@ -649,6 +649,21 @@
           </div>
         </div>
 
+         <!-- ===== 作品3のカード ===== -->
+         <div class="work-card" onclick="openModal('modal-work3')">
+          <div class="work-media">
+            <video src="src/Mentame_play.mp4" loop muted playsinline></video>
+          </div>
+          <div class="work-body">
+            <div>
+              <span class="work-badge badge-internship">インターン</span>
+              <h3>メンタメ（経営シミュレーションゲーム）</h3>
+              <p class="work-meta">30日間 / チーム制作（4人） / Unity (C#)</p>
+              <p class="work-summary">名古屋と栄でラーメン店を経営するシミュレーションゲームです。</p>
+            </div>
+            <span class="more-link">詳細を見る →</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -739,7 +754,7 @@
       </p>
       <div class="modal-section-title">制作背景</div>
       <ul>
-        <strong>株式会社スクーミーでのアルバイトで、自社製品である「スクーミーボード」とローバー（自立探査機）を使ったコンテンツ制作を依頼されたため制作しました。
+        <strong>株式会社スクーミーでのインターンで、自社製品である「スクーミーボード」とローバー（自立探査機）を使ったコンテンツ制作を依頼されたため制作しました。
       </ul>
       <div class="modal-section-title">技術的な工夫・アピールポイント</div>
       <ul>
@@ -766,6 +781,55 @@
           <a href="https://drive.google.com/file/d/1a1C6AY9ysjyGBnZTUog74yh8JWGNqaH2/view?usp=sharing" class="btn" target="_blank">プロジェクトフォルダをダウンロード</a>
           <a href="https://drive.google.com/file/d/1y5go0-6WUlS7DtBd8JxxqDonb08Y0vDd/view?usp=sharing" class="btn btn-outline" target="_blank">ゲームをダウンロード</a>
         </div>
+      </div>
+    </div>
+
+    <!-- ===== 作品3の詳細ウィンドウ ===== -->
+  <div id="modal-work3" class="modal-overlay" onclick="handleOverlayClick(event, this)">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal(this.closest('.modal-overlay'))">&times;</button>
+      <h3>メンタメ（経営シミュレーションゲーム）</h3>
+      <table class="meta-table">
+        <tr><th>制作期間</th><td>30日間</td></tr>
+        <tr><th>制作形態</th><td>チーム制作（4人）</td></tr>
+        <tr><th>使用ツール・ライブラリ</th><td>Unity / Visual Studio</td></tr>
+        <tr><th>使用言語</th><td>C#</td></tr>
+        <tr><th>担当箇所</th><td>プログラム（ゲームの不具合修正 / UIやアニメーションの改善 / 開発環境の整備）</td></tr>
+        <tr><th>動作環境</th><td>Windows10・11</td></tr>
+      </table>
+      <div class="video-wrap">
+        <video src="src/Mentame_紹介動画.mp4" controls playsinline></video>
+      </div>
+      <div class="modal-section-title">ゲーム概要</div>
+      <p>名古屋と栄を舞台にした、ラーメン店経営シミュレーションゲームです。<br>
+        プレイヤーは店舗の購入・管理をはじめ、商品開発や広告宣伝、銀行からの融資などを通じて売上を伸ばしていきます。また、ランダムで発生するイベントや競合店の動向、季節の移り変わりによって客数や人気メニューが変化するため、状況に合わせた商品ラインナップや価格の調整がカギとなります。<br>ローカル環境限定で、最大20人までのマルチプレイにも対応しています。</p>
+      </p>
+      <div class="modal-section-title">制作背景</div>
+      <ul>
+        <strong>株式会社ハイパーブレインのインターンシップにて、大学の講義で「経済・経営」を実践的に学べる教材用ゲームをコンセプトに制作されていたプロジェクトを引き継ぎ、開発を行いました。
+      </ul>
+      <div class="modal-section-title">技術的な工夫・アピールポイント</div>
+      <ul>
+        <li><strong><span class="text-highlight">マルチプレイに対応したゲームループ：</span></strong>サーバー側で全クライアントの進行状態を一元管理し、プレイヤー間でゲームの進行にズレが生じない仕組みを実装しました。</li>
+        <li><strong><span class="text-highlight">マルチプレイ開発のデバッグ効率化：</span></strong>通常はサーバー用とクライアント用で2つのウィンドウを起動する必要があり、動作確認に時間がかかっていました。そこで、Unityエディター上での開発時に限り、自身をホストとして1人で挙動を確認できる環境を構築しました。</li>
+      </ul>
+
+        <!-- ▼ 左クリックでページ送りできるPDFビューア -->
+        <div class="pdf-container" data-pdf="src/Mentame.pdf">
+          <div class="pdf-header">
+            <span>技術解説・設計資料 (<span class="pdf-page-info">1 / -</span>)</span>
+            <div class="pdf-controls">
+              <button type="button" class="pdf-nav-btn pdf-prev-btn">← 前へ</button>
+              <button type="button" class="pdf-nav-btn pdf-next-btn">次へ →</button>
+              <a href="src/Mentame.pdf" target="_blank" class="pdf-open-link">別タブで開く ↗</a>
+            </div>
+          </div>
+          <div class="pdf-stage" title="左クリックで次のページへ進みます">
+            <canvas class="pdf-canvas"></canvas>
+            <span class="pdf-hint">左クリックで次のページへ</span>
+          </div>
+        </div>
+
       </div>
     </div>
 

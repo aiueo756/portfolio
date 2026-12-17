@@ -32,6 +32,16 @@
       --border: #374151;
     }
 
+    /* 背景アニメーション用キャンバス */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
     /* 上部固定ナビゲーションバー */
     .top-nav {
       position: sticky;
@@ -107,7 +117,7 @@
       font-size: 0.85rem;
     }
 
-    /* ▼ 一番上のヒーローエリア（背景に画像が流れる） */
+    /* ▼ 一番上のヒーローエリア（背景に画像が一定速度で流れる） */
     .hero {
       position: relative;
       width: 100%;
@@ -125,21 +135,17 @@
       height: 100%;
       display: flex;
       width: max-content;
-      animation: scrollBg 30s linear infinite; /* 30秒かけて横に流れる */
+      transform: translate3d(0, 0, 0);
+      will-change: transform; /* GPU描画で滑らかに動かす */
     }
     .hero-bg-track img {
       height: 100%;
-      width: 500px; /* すべての画像を同じ横幅のエリアに統一 */
-      object-fit: contain; /* 元画像の比率を崩さずエリア内に収める */
-      background-color: #4b5563; /* 余白部分のグレー */
-      border: 2px solid rgba(255, 255, 255, 0.35); /* 画像エリアのアウトライン（枠線） */
-      box-sizing: border-box;
+      width: auto; /* 各画像の縦横比に合わせて横幅を自動調整し、余白をなくす */
+      max-width: none;
+      box-sizing: content-box;
+      border-right: 2px solid rgba(255, 255, 255, 0.25); /* 画像同士の区切り線（不要なら削除OK） */
       flex-shrink: 0;
       display: block;
-    }
-    @keyframes scrollBg {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
     }
     /* 文字を読みやすくするための暗い膜 */
     .hero-overlay {
@@ -174,7 +180,7 @@
       margin: 0 auto;
       padding: 48px 20px 40px;
     }
-    section[id], header[id] {
+    section[id], header[id], .work-card {
       scroll-margin-top: 70px;
     }
     h2 {
@@ -230,6 +236,69 @@
     .about-block ul { margin-left: 20px; }
     .about-block li { margin-bottom: 6px; }
 
+    /* ▼ スキルグループ＆アイコン一覧 */
+    .skill-group {
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+    }
+    .skill-group:last-child {
+      margin-bottom: 0;
+    }
+    .skill-category-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      padding-left: 8px;
+      border-left: 3px solid var(--accent);
+    }
+    .skill-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 12px;
+    }
+    .skill-list-wide {
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    }
+    .skill-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .skill-icon {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    svg.skill-icon {
+      color: var(--accent);
+    }
+    /* ダークモード時に黒系アイコンを反転して見やすくする */
+    body.dark-mode .skill-icon-invert-dark {
+      filter: invert(1);
+    }
+    .skill-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.3;
+    }
+    .skill-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .skill-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
     /* 作品カード */
     .work-grid {
       display: grid;
@@ -279,6 +348,7 @@
       color: #ffffff;
       background-color: var(--accent);
       border-radius: 6px;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     /* モーダルウィンドウ */
@@ -479,7 +549,13 @@
       color: #f87171;
     }
 
-    /* 制作区分バッジ（自主制作 / 企業実習） */
+    /* 制作区分バッジ（自主制作 / インターン / チーム制作） */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
     .work-badge {
       display: inline-block;
       font-size: 0.78rem;
@@ -488,6 +564,9 @@
       border-radius: 999px;
       margin-bottom: 8px;
       letter-spacing: 0.04em;
+    }
+    .badge-row .work-badge {
+      margin-bottom: 0;
     }
     /* 自主制作（青系） */
     .badge-personal {
@@ -511,17 +590,150 @@
       color: #fdba74;
       border-color: #f97316;
     }
+    /* チーム制作（緑系） */
+    .badge-team {
+      background-color: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    body.dark-mode .badge-team {
+      background-color: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border-color: #22c55e;
+    }
+
+    /* ▼ 注目作品（特に見てほしい作品）の強めの強調スタイル */
+    .work-card.is-featured {
+      border: 3px solid #f59e0b;
+      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.30);
+      animation: featuredGlow 3s ease-in-out infinite;
+    }
+    .work-card.is-featured:hover {
+      border-color: #d97706;
+      box-shadow: 0 16px 40px rgba(245, 158, 11, 0.45);
+      animation: none;
+    }
+    body.dark-mode .work-card.is-featured {
+      border-color: #fbbf24;
+      box-shadow: 0 10px 32px rgba(251, 191, 36, 0.28);
+      animation: featuredGlowDark 3s ease-in-out infinite;
+    }
+    body.dark-mode .work-card.is-featured:hover {
+      border-color: #fde68a;
+      box-shadow: 0 16px 42px rgba(251, 191, 36, 0.42);
+      animation: none;
+    }
+    @keyframes featuredGlow {
+      0%, 100% { box-shadow: 0 10px 28px rgba(245, 158, 11, 0.24); }
+      50% { box-shadow: 0 12px 38px rgba(245, 158, 11, 0.46); }
+    }
+    @keyframes featuredGlowDark {
+      0%, 100% { box-shadow: 0 10px 30px rgba(251, 191, 36, 0.22); }
+      50% { box-shadow: 0 12px 42px rgba(251, 191, 36, 0.44); }
+    }
+
+    /* カード最上部の強調バナー（動画と被らず一目で目立つ） */
+    .featured-banner {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      background: linear-gradient(90deg, #d97706, #f59e0b, #fbbf24, #f59e0b, #d97706);
+      color: #111827;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      border-bottom: 2px solid rgba(180, 83, 9, 0.4);
+    }
+    /* バナーの上を光がサッと横切る演出 */
+    .featured-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        110deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.45) 50%,
+        transparent 70%
+      );
+      transform: translateX(-100%);
+      animation: bannerShimmer 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes bannerShimmer {
+      0%, 60% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .featured-star {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+    .featured-banner-sub {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.14);
+    }
+
+    /* 注目作品の本文背景にほんのり金色のグラデーションを敷く */
+    .work-card.is-featured .work-body {
+      background: linear-gradient(180deg, rgba(254, 243, 199, 0.55) 0%, var(--surface) 75%);
+    }
+    body.dark-mode .work-card.is-featured .work-body {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.12) 0%, var(--surface) 75%);
+    }
+
+    /* 注目作品の「詳細を見る →」ボタンも金色グラデーションで強調 */
+    .work-card.is-featured .more-link {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #111827;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+    .work-card.is-featured .more-link:hover {
+      background: linear-gradient(135deg, #b45309, #d97706);
+      color: #ffffff;
+    }
+
+    /* 詳細モーダル用の注目作品バッジ */
+    .badge-featured {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #d97706, #fbbf24);
+      color: #111827;
+      border: 1px solid #d97706;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 5px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+    }
+    body.dark-mode .badge-featured {
+      background: linear-gradient(135deg, #f59e0b, #fde68a);
+      color: #111827;
+      border-color: #fbbf24;
+    }
   </style>
 </head>
 <body>
+
+  <!-- 背景アニメーション用キャンバス -->
+  <canvas id="bg-canvas"></canvas>
 
   <!-- 上部ナビゲーションバー -->
   <nav class="top-nav">
     <div class="nav-inner">
       <div class="nav-links">
         <a href="#top">Top</a>
-        <a href="#about">About</a>
         <a href="#works">Works</a>
+        <a href="#about">About</a>
       </div>
 
       <button class="settings-btn" onclick="toggleSettings()">⚙ 設定</button>
@@ -544,13 +756,24 @@
 
   <!-- ▼ 一番上のヒーローエリア（背景にゲーム画像を流す） -->
   <header id="top" class="hero">
-    <!-- 途切れずにループさせるため、同じ画像を2セット並べています -->
+    <!-- 広い画面でもループの境目が途切れないよう、4セット（前半2セット・後半2セット）並べています -->
     <div class="hero-bg-track">
+      <!-- 1セット目 -->
       <img src="src/MasSwapBilliard1.png" alt="">
       <img src="src/Mentame.png" alt="">
       <img src="src/MasSwapBilliard2.png" alt="">
       <img src="src/SchoomyRover2.png" alt="">
-      <!-- 2セット目（ループ用） -->
+      <!-- 2セット目 -->
+      <img src="src/MasSwapBilliard1.png" alt="">
+      <img src="src/Mentame.png" alt="">
+      <img src="src/MasSwapBilliard2.png" alt="">
+      <img src="src/SchoomyRover2.png" alt="">
+      <!-- 3セット目（ループ用） -->
+      <img src="src/MasSwapBilliard1.png" alt="">
+      <img src="src/Mentame.png" alt="">
+      <img src="src/MasSwapBilliard2.png" alt="">
+      <img src="src/SchoomyRover2.png" alt="">
+      <!-- 4セット目（ループ用） -->
       <img src="src/MasSwapBilliard1.png" alt="">
       <img src="src/Mentame.png" alt="">
       <img src="src/MasSwapBilliard2.png" alt="">
@@ -564,6 +787,74 @@
   </header>
 
   <div class="container">
+
+    <!-- ▼ Worksセクション -->
+    <section id="works">
+      <h2>Works</h2>
+      <div class="work-grid">
+
+        <!-- ===== 作品1のカード（is-featuredで注目作品として強調） ===== -->
+        <div class="work-card is-featured" onclick="openModal('modal-work1')">
+          <div class="featured-banner">
+            <span class="featured-star">★</span>
+            <span>注目作品</span>
+            <span class="featured-banner-sub">PICK UP</span>
+          </div>
+          <div class="work-media">
+            <video src="src/MasSwapBilliard_play.mp4" loop muted playsinline></video>
+          </div>
+          <div class="work-body">
+            <div>
+              <div class="badge-row">
+                <span class="work-badge badge-personal">自主制作</span>
+              </div>
+              <h3>MasSwap Billiard（ビリヤードゲーム）</h3>
+              <p class="work-meta">約6か月 / 個人制作 / WinodwsAPI (C++)</p>
+              <p class="work-summary">独自要素「球のステータス変化」を取り入れたビリヤードゲームです。</p>
+            </div>
+            <span class="more-link">詳細を見る →</span>
+          </div>
+        </div>
+
+        <!-- ===== 作品2のカード ===== -->
+        <div class="work-card" onclick="openModal('modal-work2')">
+          <div class="work-media">
+            <video src="src/SchoomyRover_play.mp4" loop muted playsinline></video>
+          </div>
+          <div class="work-body">
+            <div>
+              <div class="badge-row">
+                <span class="work-badge badge-internship">インターン</span>
+                <span class="work-badge badge-team">チーム制作</span>
+              </div>
+              <h3>スクーミー・ローバー（マッピングゲーム）</h3>
+              <p class="work-meta">約1か月 / 個人制作 / Unity (C#)</p>
+              <p class="work-summary">実機のラジコンを操作して、未知な惑星を探査するゲームです。</p>
+            </div>
+            <span class="more-link">詳細を見る →</span>
+          </div>
+        </div>
+
+        <!-- ===== 作品3のカード ===== -->
+        <div class="work-card" onclick="openModal('modal-work3')">
+          <div class="work-media">
+            <video src="src/Mentame_play.mp4" loop muted playsinline></video>
+          </div>
+          <div class="work-body">
+            <div>
+              <div class="badge-row">
+                <span class="work-badge badge-internship">インターン</span>
+                <span class="work-badge badge-team">チーム制作</span>
+              </div>
+              <h3>メンタメ（経営シミュレーションゲーム）</h3>
+              <p class="work-meta">30日間 / チーム制作（4人） / Unity (C#)</p>
+              <p class="work-summary">名古屋と栄でラーメン店を経営するシミュレーションゲームです。</p>
+            </div>
+            <span class="more-link">詳細を見る →</span>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- ▼ Aboutセクション（名前・志望職種・強み・スキル） -->
     <section id="about">
@@ -599,71 +890,75 @@
 
         <div class="about-block">
           <h3>スキル</h3>
-          <p><strong>使用言語：</strong> C++ / C#</p>
-          <p><strong>ゲームエンジン：</strong> Unity</p>
-          <p><strong>ツール・その他：</strong> Git / GitHub / Visual Studio / WindowsAPI</p>
+
+          <!-- 使用言語 -->
+          <div class="skill-group">
+            <div class="skill-category-title">使用言語</div>
+            <div class="skill-list">
+              <div class="skill-item">
+                <img class="skill-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg" alt="C++">
+                <span class="skill-name">C++</span>
+              </div>
+              <div class="skill-item">
+                <img class="skill-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg" alt="C#">
+                <span class="skill-name">C#</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 使用エンジン -->
+          <div class="skill-group">
+            <div class="skill-category-title">使用エンジン</div>
+            <div class="skill-list skill-list-wide">
+              <div class="skill-item">
+                <img class="skill-icon skill-icon-invert-dark" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/unity/unity-original.svg" alt="Unity">
+                <span class="skill-name">Unity</span>
+              </div>
+              <div class="skill-item">
+                <!-- オリジナルエンジン用アイコン（手元の画像にしたい場合は <img> に差し替えてください） -->
+                <svg class="skill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"></path>
+                  <path d="M3 7l9 5 9-5"></path>
+                  <path d="M12 22V12"></path>
+                </svg>
+                <div class="skill-text">
+                  <span class="skill-name">オリジナルエンジン</span>
+                  <span class="skill-sub">WindowsAPI</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 使用ツール・その他 -->
+          <div class="skill-group">
+            <div class="skill-category-title">使用ツール・その他</div>
+            <div class="skill-list">
+              <div class="skill-item">
+                <img class="skill-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg" alt="Git">
+                <span class="skill-name">Git</span>
+              </div>
+              <div class="skill-item">
+                <img class="skill-icon skill-icon-invert-dark" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="GitHub">
+                <span class="skill-name">GitHub</span>
+              </div>
+              <div class="skill-item">
+                <img class="skill-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/visualstudio/visualstudio-original.svg" alt="Visual Studio">
+                <span class="skill-name">Visual Studio</span>
+              </div>
+              <div class="skill-item">
+                <img class="skill-icon" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/windows11/windows11-original.svg" alt="WindowsAPI">
+                <span class="skill-name">WindowsAPI</span>
+              </div>
+            </div>
+          </div>
+
         </div>
 
         <div class="about-block">
           <h3>卒業年度</h3>
-          <p><strong>2028年卒業見込み</p>
+          <p><strong>2028年卒業見込み</strong></p>
         </div>
 
-      </div>
-    </section>
-
-    <!-- ▼ Worksセクション -->
-    <section id="works">
-      <h2>Works</h2>
-      <div class="work-grid">
-
-        <!-- ===== 作品1のカード ===== -->
-        <div class="work-card" onclick="openModal('modal-work1')">
-          <div class="work-media">
-            <video src="src/MasSwapBilliard_play.mp4" loop muted playsinline></video>
-          </div>
-          <div class="work-body">
-            <div>
-              <span class="work-badge badge-personal">自主制作</span>
-              <h3>MasSwap Billiard（ビリヤードゲーム）</h3>
-              <p class="work-meta">約6か月 / 個人制作 / WinodwsAPI (C++)</p>
-              <p class="work-summary">独自要素「球のステータス変化」を取り入れたビリヤードゲームです。</p>
-            </div>
-            <span class="more-link">詳細を見る →</span>
-          </div>
-        </div>
-
-        <!-- ===== 作品2のカード ===== -->
-        <div class="work-card" onclick="openModal('modal-work2')">
-          <div class="work-media">
-            <video src="src/SchoomyRover_play.mp4" loop muted playsinline></video>
-          </div>
-          <div class="work-body">
-            <div>
-              <span class="work-badge badge-internship">インターン</span>
-              <h3>スクーミー・ローバー（マッピングゲーム）</h3>
-              <p class="work-meta">約1か月 / 個人制作 / Unity (C#)</p>
-              <p class="work-summary">実機のラジコンを操作して、未知な惑星を探査するゲームです。</p>
-            </div>
-            <span class="more-link">詳細を見る →</span>
-          </div>
-        </div>
-
-         <!-- ===== 作品3のカード ===== -->
-         <div class="work-card" onclick="openModal('modal-work3')">
-          <div class="work-media">
-            <video src="src/Mentame_play.mp4" loop muted playsinline></video>
-          </div>
-          <div class="work-body">
-            <div>
-              <span class="work-badge badge-internship">インターン</span>
-              <h3>メンタメ（経営シミュレーションゲーム）</h3>
-              <p class="work-meta">30日間 / チーム制作（4人） / Unity (C#)</p>
-              <p class="work-summary">名古屋と栄でラーメン店を経営するシミュレーションゲームです。</p>
-            </div>
-            <span class="more-link">詳細を見る →</span>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -680,6 +975,7 @@
   <div id="modal-work1" class="modal-overlay" onclick="handleOverlayClick(event, this)">
     <div class="modal-content">
       <button class="modal-close" onclick="closeModal(this.closest('.modal-overlay'))">&times;</button>
+      <span class="work-badge badge-featured">★ 注目作品 / PICK UP</span>
       <h3>MasSwap Billiard（2Dビリヤードゲーム）</h3>
       <table class="meta-table">
         <tr><th>制作期間</th><td>約6か月</td></tr>
@@ -698,12 +994,12 @@
       </p>
       <div class="modal-section-title">制作背景</div>
       <ul>
-        <li><strong><span class="text-highlight">なぜ　ビリヤードなのか：</span></strong>物理演算を取り入れたゲームの制作経験を積むために、剛体衝突などの物理演算を多く要求されるビリヤードゲームを制作しようと考えました。</li>
-        <li><strong><span class="text-highlight">なぜ　既存のゲームエンジンではないのか：</span></strong>Unityなど既存ゲームエンジンに標準で搭載されている画面描画、メモリ管理、ゲームループ、入力処理などゲームに必要不可欠な機能の仕組みを学習するためにWindowsAPIを用いたフルスクラッチ開発を選びました。</li>
+        <li><strong><span class="text-highlight">なぜ ビリヤードなのか：</span></strong>物理演算を取り入れたゲームの制作経験を積むために、剛体衝突などの物理演算を多く要求されるビリヤードゲームを制作しようと考えました。</li>
+        <li><strong><span class="text-highlight">なぜ 既存のゲームエンジンではないのか：</span></strong>Unityなど既存ゲームエンジンに標準で搭載されている画面描画、メモリ管理、ゲームループ、入力処理などゲームに必要不可欠な機能の仕組みを学習するためにWindowsAPIを用いたフルスクラッチ開発を選びました。</li>
       </ul>
       <div class="modal-section-title">技術的な工夫・アピールポイント</div>
       <ul>
-        <li><strong><span class="text-highlight">球の質量差を反映した、自然な物理挙動の実装：</span></strong>力学ベースの衝突衝突計算と、逆質量比によるめり込み補正を行い、自然な物理挙動を実現しました。</li>
+        <li><strong><span class="text-highlight">球の質量差を反映した、自然な物理挙動の実装：</span></strong>力学ベースの衝突計算と、逆質量比によるめり込み補正を行い、自然な物理挙動を実現しました。</li>
         <li><strong><span class="text-highlight">信頼できる予測線の実装：</span></strong>高精度な衝突判定アルゴリズム（レイと角丸矩形）を用いて、ビリヤードを遊びやすくするための「軌道予測線」を実装しました。</li>
         <li><strong><span class="text-highlight">バグが発生しづらいUIボタンの実装：</span></strong>ボタン単体の構造体とボタン複数をまとめて管理する構造体を作り、コードを最適化しました。</li>
       </ul>
@@ -750,40 +1046,39 @@
       <div class="modal-section-title">ゲーム概要</div>
       <p>実機ラジコンでマップ上の磁石を発見し、ゲーム内の未知の惑星を探査するゲームです。<br>
         ラジコンを使ったゲーム操作により、斬新で、まるで本物のローバー（自律探査機）を操縦しているかのような体験ができます。</p>
-      </p>
       <div class="modal-section-title">制作背景</div>
       <ul>
-        <strong>教育用IoTデバイスの開発を行っている企業でのインターンで、同社製品のIoTデバイスとローバー（自律探査機）を使ったコンテンツ制作を依頼されたため制作しました。
+        <li><strong>教育用IoTデバイスの開発を行っている企業でのインターンで、同社製品のIoTデバイスとローバー（自律探査機）を使ったコンテンツ制作を依頼されたため制作しました。</strong></li>
       </ul>
       <div class="modal-section-title">技術的な工夫・アピールポイント</div>
       <ul>
         <li><strong><span class="text-highlight">安定したラジコンデータの取得：</span></strong>動きを検出する際のノイズや誤差を抑制する処理を入れ、実機とゲーム内の挙動を滑らかに同期させました。</li>
       </ul>
 
-        <!-- ▼ 左クリックでページ送りできるPDFビューア -->
-        <div class="pdf-container" data-pdf="src/SchoomyRover.pdf">
-          <div class="pdf-header">
-            <span>技術解説・設計資料 (<span class="pdf-page-info">1 / -</span>)</span>
-            <div class="pdf-controls">
-              <button type="button" class="pdf-nav-btn pdf-prev-btn">← 前へ</button>
-              <button type="button" class="pdf-nav-btn pdf-next-btn">次へ →</button>
-              <a href="src/SchoomyRover.pdf" target="_blank" class="pdf-open-link">別タブで開く ↗</a>
-            </div>
-          </div>
-          <div class="pdf-stage" title="左クリックで次のページへ進みます">
-            <canvas class="pdf-canvas"></canvas>
-            <span class="pdf-hint">左クリックで次のページへ</span>
+      <!-- ▼ 左クリックでページ送りできるPDFビューア -->
+      <div class="pdf-container" data-pdf="src/SchoomyRover.pdf">
+        <div class="pdf-header">
+          <span>技術解説・設計資料 (<span class="pdf-page-info">1 / -</span>)</span>
+          <div class="pdf-controls">
+            <button type="button" class="pdf-nav-btn pdf-prev-btn">← 前へ</button>
+            <button type="button" class="pdf-nav-btn pdf-next-btn">次へ →</button>
+            <a href="src/SchoomyRover.pdf" target="_blank" class="pdf-open-link">別タブで開く ↗</a>
           </div>
         </div>
-  
-        <div class="btn-group">
-          <a href="https://drive.google.com/file/d/1a1C6AY9ysjyGBnZTUog74yh8JWGNqaH2/view?usp=sharing" class="btn" target="_blank">プロジェクトフォルダをダウンロード</a>
-          <a href="https://drive.google.com/file/d/1y5go0-6WUlS7DtBd8JxxqDonb08Y0vDd/view?usp=sharing" class="btn btn-outline" target="_blank">ゲームをダウンロード</a>
+        <div class="pdf-stage" title="左クリックで次のページへ進みます">
+          <canvas class="pdf-canvas"></canvas>
+          <span class="pdf-hint">左クリックで次のページへ</span>
         </div>
       </div>
-    </div>
 
-    <!-- ===== 作品3の詳細ウィンドウ ===== -->
+      <div class="btn-group">
+        <a href="https://drive.google.com/file/d/1a1C6AY9ysjyGBnZTUog74yh8JWGNqaH2/view?usp=sharing" class="btn" target="_blank">プロジェクトフォルダをダウンロード</a>
+        <a href="https://drive.google.com/file/d/1y5go0-6WUlS7DtBd8JxxqDonb08Y0vDd/view?usp=sharing" class="btn btn-outline" target="_blank">ゲームをダウンロード</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 作品3の詳細ウィンドウ ===== -->
   <div id="modal-work3" class="modal-overlay" onclick="handleOverlayClick(event, this)">
     <div class="modal-content">
       <button class="modal-close" onclick="closeModal(this.closest('.modal-overlay'))">&times;</button>
@@ -802,10 +1097,9 @@
       <div class="modal-section-title">ゲーム概要</div>
       <p>名古屋と栄を舞台にした、ラーメン店経営シミュレーションゲームです。<br>
         プレイヤーは店舗の購入・管理をはじめ、商品開発や広告宣伝、銀行からの融資などを通じて売上を伸ばしていきます。また、ランダムで発生するイベントや競合店の動向、季節の移り変わりによって客数や人気メニューが変化するため、状況に合わせた商品ラインナップや価格の調整がカギとなります。<br>ローカル環境限定で、最大20人までのマルチプレイにも対応しています。</p>
-      </p>
       <div class="modal-section-title">制作背景</div>
       <ul>
-        <strong>教育現場向けのICT支援を行っている企業のインターンシップにて、大学の講義で「経済・経営」を実践的に学べる教材用ゲームをコンセプトに制作されていたプロジェクトを引き継ぎ、開発を行いました。
+        <li><strong>教育現場向けのICT支援を行っている企業のインターンシップにて、大学の講義で「経済・経営」を実践的に学べる教材用ゲームをコンセプトに制作されていたプロジェクトを引き継ぎ、開発を行いました。</strong></li>
       </ul>
       <div class="modal-section-title">技術的な工夫・アピールポイント</div>
       <ul>
@@ -813,24 +1107,24 @@
         <li><strong><span class="text-highlight">マルチプレイ開発のデバッグ効率化：</span></strong>通常はサーバー用とクライアント用で2つのウィンドウを起動する必要があり、動作確認に時間がかかっていました。そこで、Unityエディター上での開発時に限り、自身をホストとして1人で挙動を確認できる環境を構築しました。</li>
       </ul>
 
-        <!-- ▼ 左クリックでページ送りできるPDFビューア -->
-        <div class="pdf-container" data-pdf="src/Mentame.pdf">
-          <div class="pdf-header">
-            <span>技術解説・設計資料 (<span class="pdf-page-info">1 / -</span>)</span>
-            <div class="pdf-controls">
-              <button type="button" class="pdf-nav-btn pdf-prev-btn">← 前へ</button>
-              <button type="button" class="pdf-nav-btn pdf-next-btn">次へ →</button>
-              <a href="src/Mentame.pdf" target="_blank" class="pdf-open-link">別タブで開く ↗</a>
-            </div>
-          </div>
-          <div class="pdf-stage" title="左クリックで次のページへ進みます">
-            <canvas class="pdf-canvas"></canvas>
-            <span class="pdf-hint">左クリックで次のページへ</span>
+      <!-- ▼ 左クリックでページ送りできるPDFビューア -->
+      <div class="pdf-container" data-pdf="src/Mentame.pdf">
+        <div class="pdf-header">
+          <span>技術解説・設計資料 (<span class="pdf-page-info">1 / -</span>)</span>
+          <div class="pdf-controls">
+            <button type="button" class="pdf-nav-btn pdf-prev-btn">← 前へ</button>
+            <button type="button" class="pdf-nav-btn pdf-next-btn">次へ →</button>
+            <a href="src/Mentame.pdf" target="_blank" class="pdf-open-link">別タブで開く ↗</a>
           </div>
         </div>
-
+        <div class="pdf-stage" title="左クリックで次のページへ進みます">
+          <canvas class="pdf-canvas"></canvas>
+          <span class="pdf-hint">左クリックで次のページへ</span>
+        </div>
       </div>
+
     </div>
+  </div>
 
   <!-- PDF.js ライブラリの読み込み -->
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
@@ -917,7 +1211,7 @@
       }
     });
 
-    // ▼ PDFビューア（左半分で進む・右半分で戻る・ループなし）
+    // ▼ PDFビューア（左半分で戻る・右半分で進む・ループなし）
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc =
         'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
@@ -998,7 +1292,7 @@
         prevBtn.addEventListener('click', goPrevPage);
         nextBtn.addEventListener('click', goNextPage);
 
-        // 左半分クリックで進む、右半分クリックで戻る
+        // 左半分クリックで戻る、右半分クリックで進む
         stage.addEventListener('click', (event) => {
           const rect = stage.getBoundingClientRect();
           const clickX = event.clientX - rect.left;
@@ -1026,6 +1320,189 @@
           });
       });
     }
+
+    // ▼ スペースキーで次の作品カードへピッタリ移動（Shift + Spaceで前へ）
+    document.addEventListener('keydown', function(event) {
+      // スペースキー以外、またはモーダルが開いているときは何もしない
+      if (event.code !== 'Space') return;
+      if (document.querySelector('.modal-overlay.active')) return;
+
+      // 入力欄やボタンにフォーカスがあるときは標準の動作を優先
+      const tag = document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+
+      // ブラウザ標準のスクロールを止める
+      event.preventDefault();
+
+      const cards = Array.from(document.querySelectorAll('.work-card'));
+      if (cards.length === 0) return;
+
+      // 固定ナビゲーションバーの高さ + 少しの余白（70px）
+      const navOffset = 70;
+      const currentY = window.scrollY;
+
+      if (event.shiftKey) {
+        // Shift + Space: 1つ前の作品へ移動
+        const prevCard = [...cards].reverse().find(card => {
+          const cardTop = card.getBoundingClientRect().top + currentY - navOffset;
+          return cardTop < currentY - 10; // 誤差10pxを許容
+        });
+        if (prevCard) {
+          prevCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          // 最初の作品より上に戻る場合はトップへ
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      } else {
+        // Space: 1つ次の作品へ移動
+        const nextCard = cards.find(card => {
+          const cardTop = card.getBoundingClientRect().top + currentY - navOffset;
+          return cardTop > currentY + 10; // 誤差10pxを許容
+        });
+        if (nextCard) {
+          nextCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    });
+
+    // ▼ ヒーローエリア背景の等速ループアニメーション（読み込みごとの速度のばらつき防止）
+    (function initHeroScroll() {
+      const track = document.querySelector('.hero-bg-track');
+      if (!track) return;
+      const imgs = Array.from(track.querySelectorAll('img'));
+      if (imgs.length < 2) return;
+
+      // 前半と後半で同じ画像セット（偶数枚）を並べる前提で、折り返し距離を実測する
+      const halfIndex = Math.floor(imgs.length / 2);
+      const speed = 65; // 流れる速度（ピクセル / 秒）。大きくすると速くなります
+
+      let loopWidth = 0;
+      let offset = 0;
+      let lastTime = null;
+      let rafId = null;
+
+      function measureLoopWidth() {
+        const firstRect = imgs[0].getBoundingClientRect();
+        const halfRect = imgs[halfIndex].getBoundingClientRect();
+        loopWidth = halfRect.left - firstRect.left;
+      }
+
+      function tick(now) {
+        if (lastTime === null) lastTime = now;
+        // 別タブから戻った直後に一気に飛ばないよう上限0.1秒に制限
+        const dt = Math.min((now - lastTime) / 1000, 0.1);
+        lastTime = now;
+
+        if (loopWidth > 0) {
+          offset = (offset + speed * dt) % loopWidth;
+          track.style.transform = `translate3d(-${offset}px, 0, 0)`;
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function start() {
+        measureLoopWidth();
+        if (loopWidth <= 0) return;
+        offset = offset % loopWidth;
+        if (rafId === null) {
+          lastTime = null;
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      // すべての画像の読み込み（または失敗）が終わってから幅を測って開始
+      Promise.all(imgs.map(img => {
+        if (img.complete) return Promise.resolve();
+        return new Promise(resolve => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        });
+      })).then(start);
+
+      // 保険：ページ全体のload完了時にも未開始なら開始
+      window.addEventListener('load', start, { once: true });
+
+      // 画面サイズ変更時にもループ幅を再計算
+      window.addEventListener('resize', () => {
+        measureLoopWidth();
+        if (loopWidth > 0) offset = offset % loopWidth;
+      });
+
+      // 別タブから戻った直後に動きが飛ばないようリセット
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) lastTime = null;
+      });
+    })();
+
+    // ▼ 背景パーティクルアニメーション（点と線がつながる動き）
+    (function initBgCanvas() {
+      const canvas = document.getElementById('bg-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let width, height;
+      const particles = [];
+      const particleCount = 45; // 点の数（多いほど賑やかになります）
+      const maxDist = 140;      // 線がつながる最大距離
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      for (let i = 0; i < particleCount; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.5, // 横の移動速度
+          vy: (Math.random() - 0.5) * 0.5, // 縦の移動速度
+          r: Math.random() * 2 + 1.2       // 点の大きさ
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        // ダークモード・ライトモードで色を自動調整
+        const isDark = document.body.classList.contains('dark-mode');
+        const rgb = isDark ? '96, 165, 250' : '29, 78, 216';
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // 画面端で跳ね返る
+          if (p.x < 0 || p.x > width) p.vx *= -1;
+          if (p.y < 0 || p.y > height) p.vy *= -1;
+
+          // 点を描画
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rgb}, 0.25)`;
+          ctx.fill();
+
+          // 近い点同士を線でつなぐ
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+            if (dist < maxDist) {
+              const alpha = (1 - dist / maxDist) * 0.18;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = `rgba(${rgb}, ${alpha})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
   </script>
 </body>
 </html>
